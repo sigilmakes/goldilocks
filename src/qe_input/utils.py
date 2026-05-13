@@ -5,10 +5,7 @@ import json
 from pymatgen.core.composition import Composition
 import numpy as np
 from typing import Dict
-import streamlit as st
 from pathlib import Path
-from openai import OpenAI
-from groq import Groq
 
 def list_of_pseudos(pseudo_potentials_folder: str, 
                     functional: str,
@@ -132,7 +129,6 @@ def update_input_file(file_path: str, new_content: str) -> None:
     """
     with open(file_path,'w') as file:
        file.write(new_content)
-    st.write('qe.in file was updated')
     return
 
 def atomic_positions_list(structure):
@@ -245,92 +241,3 @@ def create_task(structure,kspacing,list_of_element_files, cutoffs):
     
     return input_file_schema, task
 
-def generate_response(messages,client,llm_model):
-    """Generator function to stream response from Groq API
-    Args:
-        messages: list
-        client: Groq
-        llm_model: str
-    Returns:
-        generator: generator of response
-    """
-    response = client.chat.completions.create(
-        model=llm_model,  # Example model, change as needed
-        messages=messages,
-        temperature=0,
-        stream=True  # Enable streaming
-    )
-
-    for chunk in response:
-        if chunk.choices and chunk.choices[0].delta.content:
-            yield chunk.choices[0].delta.content
-
-
-def convert_openai_to_gemini(openai_prompt):
-    """Converts prompt in openai format to gemini format (no 'system' role)
-    Args:
-        openai_prompt: list
-    Returns:
-        gemini_prompt: list
-    """
-    gemini_prompt = []  # List of message objects
-
-    for message in openai_prompt:
-        role = message["role"]
-        content = message["content"]
-
-        # Convert OpenAI roles to Gemini-compatible ones
-        if role == "system":
-            role = "user"  # Gemini doesn't support "system", use first user message
-        elif role == "assistant":
-            role = "model"  # Gemini uses "model" instead of "assistant"
-
-        gemini_prompt.append({"role": role, "parts": [{"text": content}]})
-
-    return gemini_prompt
-
-def gemini_stream_to_streamlit(gemini_stream):
-    """Stream response from Gemini API to Streamlit
-    Args:
-        gemini_stream: generator
-    Returns:
-        generator: generator of response
-    """
-    for chunk in gemini_stream:
-        yield chunk.candidates[0].content.parts[0].text
-
-def create_client(llm_name, api_key):
-    """Create a client for the LLM
-    Args:
-        llm_name: str
-        api_key: str
-    Returns:
-        client: client for the LLM
-    """
-    if llm_name in ["gpt-4o", "gpt-4o-mini", 'gpt-3.5-turbo']:
-        return OpenAI(api_key=api_key)
-    elif llm_name in ['llama-3.3-70b-versatile']:
-        return Groq(api_key=api_key)
-    
-
-def generate_llm_response(llm_name, messages, client):
-    """Generate a response from the LLM
-    Args:
-        llm_name: str
-        messages: list
-        client: client for the LLM
-    Returns:
-        generator: generator of response
-    """
-    if llm_name in ["gpt-4o", "gpt-4o-mini", 'gpt-3.5-turbo']:
-        return client.chat.completions.create(
-            model=llm_name,
-            messages=[{"role": m["role"], "content": m["content"]} for m in messages],
-            temperature=0,
-            stream=True,
-        )
-    elif llm_name in ['llama-3.3-70b-versatile']:
-        return generate_response(messages=[{"role": m["role"], "content": m["content"]} for m in messages],
-                                       client=client,
-                                       llm_model=llm_name)
-    

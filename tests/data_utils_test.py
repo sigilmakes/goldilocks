@@ -2,7 +2,7 @@
 import os
 import pytest
 import pandas as pd
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 from pymatgen.core.structure import Structure
 import json
 import sys
@@ -210,7 +210,7 @@ def test_select_structure_from_table(structure_lookup, sample_structure):
     """Test select_structure_from_table"""
      
     test_df = pd.DataFrame({
-            'select': [False],
+            'select': [True],
             'formula': ['Si O2'],
             'form_energy_per_atom': [-5.0],
             'sg': ['Cmcm'],
@@ -220,19 +220,10 @@ def test_select_structure_from_table(structure_lookup, sample_structure):
             'id': ['test-id']
         })
     
-    mock_return_value = pd.DataFrame({
-            'select': [True],
-            'formula': ['Si O2'],
-            'id': ['test-id']
-        })
-
     mock_lookup = MagicMock()
     mock_lookup.return_value = sample_structure
-    
-    # Mock streamlit components
-    with patch('streamlit.data_editor', return_value=mock_return_value), \
-         patch('streamlit.selectbox', return_value="leave as is"):
-       result = structure_lookup.select_structure_from_table(test_df, mock_lookup)
+
+    result = structure_lookup.select_structure_from_table(test_df, mock_lookup)
 
     # select_structure_from_table now returns a tuple (primitive_structure, structure)
     assert result is not None

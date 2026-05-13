@@ -15,7 +15,6 @@ from utils import (  # noqa: E402
     update_input_file,
     atomic_positions_list,
     generate_kpoints_grid,
-    convert_openai_to_gemini
     )
 
 @pytest.fixture
@@ -191,7 +190,7 @@ def test_generate_input_file(temp_pseudo_folders, sample_structure):
          tempfile.NamedTemporaryFile(suffix='.cif', delete=False) as structure_file:
         
         # Save the sample structure to a temporary file
-        sample_structure.to(filename=structure_file.name)
+        structure_file.write(sample_structure.to(fmt="cif").encode())
         structure_file.close()
         
         # Prepare pseudo file mapping
@@ -264,19 +263,3 @@ def test_generate_kpoints_grid(sample_structure):
     assert kpoints[1] == expected
     assert kpoints[2] == expected
 
-def test_convert_openai_to_gemini():
-    """Test the convert_openai_to_gemini function"""
-    openai_prompt = [
-        {"role": "system", "content": "You are a helpful assistant"},
-        {"role": "user", "content": "Hello"},
-        {"role": "assistant", "content": "Hi there!"}
-    ]
-    
-    gemini_prompt = convert_openai_to_gemini(openai_prompt)
-    
-    # Check conversion
-    assert len(gemini_prompt) == 3
-    assert gemini_prompt[0]['role'] == 'user'  # System converted to user
-    assert gemini_prompt[0]['parts'][0]['text'] == "You are a helpful assistant"
-    assert gemini_prompt[1]['role'] == 'user'
-    assert gemini_prompt[2]['role'] == 'model'  # Assistant converted to model

@@ -2,11 +2,7 @@ import json
 import pandas as pd
 from pymatgen.core.structure import Structure
 from pymatgen.core.composition import Composition
-from mp_api.client import MPRester
 from typing import Callable, Optional
-import streamlit as st
-import requests
-from bs4 import BeautifulSoup
 
 
 class StructureLookup:
@@ -103,6 +99,8 @@ class StructureLookup:
         Returns:
             list: list of MP docs
         """
+        from mp_api.client import MPRester
+
         with MPRester(self.mp_api_key) as mpr:
             docs = mpr.materials.summary.search(formula=formula)
         return docs
@@ -150,6 +148,8 @@ class StructureLookup:
         Returns:
             MPDoc: MP doc
         """
+        from mp_api.client import MPRester
+
         with MPRester(self.mp_api_key) as mpr:
             doc = mpr.materials.summary.get_data_by_id(material_id)
         return doc
@@ -180,6 +180,8 @@ class StructureLookup:
             "page_limit": 50,
             "response_format": "json",
         }
+
+        import requests
 
         response = requests.get(base_url, params=params)
         response.raise_for_status()
@@ -228,6 +230,8 @@ class StructureLookup:
         """
         base_url = f"https://optimade.materialscloud.org/main/mc3d-pbesol-v1/v1/structures/{material_id}"
 
+        import requests
+
         response = requests.get(base_url)
         response.raise_for_status()
         entry = response.json().get("data")
@@ -254,6 +258,9 @@ class StructureLookup:
         Returns:
             pd.DataFrame: DataFrame of the OQMD structure table
         """
+        import requests
+        from bs4 import BeautifulSoup
+
         response = requests.get(f"http://oqmd.org/oqmdapi/formationenergy?composition={formula}&limit=50&")
         soup = BeautifulSoup(response.content, 'html.parser')
         content = json.loads(soup.text)
@@ -300,6 +307,9 @@ class StructureLookup:
         Returns:
             pymatgen.core.structure.Structure: Structure of the OQMD structure
         """
+        import requests
+        from bs4 import BeautifulSoup
+
         response = requests.get(f"http://oqmd.org/oqmdapi/entry/{material_id}")
         soup = BeautifulSoup(response.content, 'html.parser')
         content = json.loads(soup.text)
@@ -327,51 +337,16 @@ class StructureLookup:
             pymatgen.core.structure.Structure: Structure of the selected structure
         """
         if result_df.empty:
-            st.info('No structure found for this formula.')
             return None
 
-        selected_row = st.data_editor(
-            result_df,
-            column_config={
-                "select": st.column_config.CheckboxColumn("Which structure?", default=False),
-            },
-            disabled=["formula", "form_energy_per_atom", "sg", "natoms", "abc", "angles"],
-            hide_index=True,
-        )
+        selected = result_df[result_df["select"]]
+        if len(selected) != 1:
+            return None
 
-        selected = selected_row[selected_row["select"]]
-        if len(selected) == 1:
-            struct_id = selected["id"].values[0]
-            structure = id_lookup_func(struct_id)
-            st.success("Structure selected.")
+        struct_id = selected["id"].values[0]
+        structure = id_lookup_func(struct_id)
+        if structure is None:
+            return None
 
-            unit_cell = st.selectbox(
-                "Transform unit cell",
-                ("leave as is", "niggli reduced cell", "primitive", "supercell"),
-                index=None,
-                placeholder="leave as is",
-            )
-            
-            primitive_structure=structure.get_primitive_structure()
-
-            if unit_cell == "niggli reduced cell":
-                structure = structure.get_reduced_structure()
-            elif unit_cell == "primitive":
-                structure = structure.get_primitive_structure()
-            elif unit_cell == "supercell":
-                multi = st.text_input("Multiplication factor (na,nb,nc)", placeholder="(2,2,2)")
-                try:
-                    multi = tuple(map(int, multi.strip("()").split(",")))
-                    structure.make_supercell(multi)
-                    st.info("Supercell created.")
-                except Exception:
-                    st.info("Specify supercell.")
-            
-            return primitive_structure, structure
-
-        elif len(selected) == 0:
-            st.info("Please select a structure.")
-        else:
-            st.info("Please select only one structure.")
-
-        return None
+        primitive_structure = structure.get_primitive_structure()
+        return primitive_structure, structure
