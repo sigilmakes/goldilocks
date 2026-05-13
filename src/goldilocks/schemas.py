@@ -64,6 +64,12 @@ class KPointRecommendation(BaseModel):
     confidence_level: float | None = None
 
 
+class CutoffRecommendation(BaseModel):
+    ecutwfc: float | None = None
+    ecutrho: float | None = None
+    source: str = "not_selected"
+
+
 class GoldilocksRecommendation(BaseModel):
     structure: StructureSummary
     code: str
@@ -71,6 +77,20 @@ class GoldilocksRecommendation(BaseModel):
     functional: str
     pseudopotential_mode: str
     kpoints: KPointRecommendation
+    pseudo_family: str | None = None
+    pseudopotentials: dict[str, str] = Field(default_factory=dict)
+    cutoffs: CutoffRecommendation = Field(default_factory=CutoffRecommendation)
     warnings: list[str] = Field(default_factory=list)
     explanation: str
     provenance: dict[str, str] = Field(default_factory=dict)
+
+
+class GeneratedFile(BaseModel):
+    path: str
+    role: str
+
+
+class GoldilocksGenerateResponse(BaseModel):
+    recommendation: GoldilocksRecommendation
+    files: list[GeneratedFile]
+    output_dir: str

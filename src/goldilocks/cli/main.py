@@ -7,7 +7,7 @@ from typing import Any
 
 import yaml
 
-from goldilocks import GoldilocksRequest, recommend
+from goldilocks import GoldilocksRequest, generate, recommend
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,6 +17,11 @@ def main(argv: list[str] | None = None) -> int:
     recommend_parser = subparsers.add_parser("recommend", help="Recommend DFT input parameters from a YAML request")
     recommend_parser.add_argument("config", type=Path, help="YAML Goldilocks request file")
     recommend_parser.add_argument("--json", action="store_true", help="Emit JSON instead of human-readable text")
+
+    generate_parser = subparsers.add_parser("generate", help="Generate a DFT input bundle from a YAML request")
+    generate_parser.add_argument("config", type=Path, help="YAML Goldilocks request file")
+    generate_parser.add_argument("--out", type=Path, required=True, help="Output directory for generated bundle")
+    generate_parser.add_argument("--json", action="store_true", help="Emit JSON response")
 
     serve_parser = subparsers.add_parser("serve", help="Run the Goldilocks HTTP API")
     serve_parser.add_argument("--host", default="127.0.0.1")
@@ -35,6 +40,17 @@ def main(argv: list[str] | None = None) -> int:
                 print("\nWarnings:")
                 for warning in response.warnings:
                     print(f"- {warning}")
+        return 0
+
+    if args.command == "generate":
+        request = _load_request(args.config)
+        response = generate(request, args.out)
+        if args.json:
+            print(response.model_dump_json(indent=2))
+        else:
+            print(f"Generated Goldilocks bundle in {response.output_dir}")
+            for file in response.files:
+                print(f"- {file.path} ({file.role})")
         return 0
 
     if args.command == "serve":

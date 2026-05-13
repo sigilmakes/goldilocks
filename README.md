@@ -30,9 +30,10 @@ Job submission is intentionally out of scope for the core package. HPC execution
 The first backend refactor supports:
 
 - YAML-driven CLI requests
-- a Python `recommend()` API
-- a FastAPI `/v1/recommend` endpoint
+- a Python `recommend()` / `generate()` API
+- FastAPI `/v1/recommend` and `/v1/generate` endpoints
 - deterministic k-point grid recommendation for Quantum ESPRESSO SCF setup
+- first output bundle writer: `inputs/qe.in`, copied `pseudos/`, `manifest.json`, `explanation.md`
 
 The old Streamlit web application has been removed from the package surface. LLM/chat behaviour also does not live in Goldilocks core; agents can call the CLI/API or use a future MCP wrapper.
 
@@ -55,13 +56,14 @@ options:
 ```bash
 goldilocks recommend goldilocks.yaml
 goldilocks recommend goldilocks.yaml --json
+goldilocks generate goldilocks.yaml --out run/
 goldilocks serve --host 127.0.0.1 --port 8000
 ```
 
 ## Python
 
 ```python
-from goldilocks import GoldilocksRequest, recommend
+from goldilocks import GoldilocksRequest, generate, recommend
 
 request = GoldilocksRequest.model_validate({
     "structure": {"path": "structure.cif"},
@@ -69,6 +71,9 @@ request = GoldilocksRequest.model_validate({
 
 advice = recommend(request)
 print(advice.explanation)
+
+bundle = generate(request, "run/")
+print(bundle.files)
 ```
 
 ## HTTP API
@@ -76,6 +81,7 @@ print(advice.explanation)
 ```text
 GET  /health
 POST /v1/recommend
+POST /v1/generate
 ```
 
 The API is deliberately thin: it validates network requests and delegates to `goldilocks.core.recommend()`.
@@ -85,5 +91,5 @@ The API is deliberately thin: it validates network requests and delegates to `go
 For lightweight local checks without installing the package:
 
 ```bash
-PYTHONPATH=src uv run --with pytest --with pyyaml --with fastapi --with 'uvicorn[standard]' --with pydantic --with pymatgen pytest tests/test_goldilocks_core.py
+uv run --extra test pytest tests/test_goldilocks_core.py tests/test_goldilocks_generate.py
 ```
