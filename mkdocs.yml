@@ -6,24 +6,25 @@ docs_dir: docs
 theme:
   name: material
   palette:
-    scheme: default  # or slate, dracula, etc.
-    primary: grey  # main color
-    accent: amber     # highlights and links
+    scheme: default
+    primary: grey
+    accent: amber
   features:
     - navigation.instant
     - navigation.tabs
     - toc.integrate
+
 nav:
   - Home: index.md
+  - Quick start: quickstart.md
   - Installation: installation.md
-  - User Guide: 
-      - Data input page: intro.md
-      - Deterministic generation: deterministic.md
-      - LLM generation: chat_llm.md
-  - Development:
-      - For developers: for-developers.md
-  - Data:
-      - Data availiability: data-availiability.md
+  - Interfaces:
+      - CLI: cli.md
+      - HTTP API: api.md
+      - Python API: python.md
+  - Design:
+      - Architecture: architecture.md
+      - Data and resources: data.md
+      - ML models: ml-models.md
+  - Development: development.md
   - License: license.md
-
-

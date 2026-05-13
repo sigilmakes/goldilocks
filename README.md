@@ -1,15 +1,35 @@
 # Goldilocks
 
-Goldilocks is a backend toolkit for recommending and generating DFT input parameters.
+Goldilocks is a backend toolkit for recommending and generating Density Functional Theory (DFT) input parameters.
 
-The core package owns the scientific logic. Interfaces such as the CLI, HTTP API, notebooks, MCP servers, and future web applications should be thin entrypoints over the same core request/response contract.
+The project is now backend-first: the Python core owns the scientific logic, while the CLI, HTTP API, notebooks, MCP wrappers, and future GUIs are thin entrypoints over the same request/response contract.
+
+## What Goldilocks does
+
+Goldilocks takes a crystal structure and calculation intent, then produces structured DFT setup advice and, for supported workflows, a ready-to-use input bundle.
+
+Current MVP:
+
+- Quantum ESPRESSO single-point SCF setup
+- YAML-driven CLI
+- Python `recommend()` and `generate()` API
+- FastAPI `/v1/recommend` and `/v1/generate` endpoints
+- SSSP 1.3 pseudopotential selection
+- SSSP cutoff-table selection
+- deterministic k-point grid generation from k-spacing
+- optional RF/ALIGNN ML k-spacing adapter behind the `ml` extra
+- output bundles containing `inputs/qe.in`, `pseudos/`, `manifest.json`, and `explanation.md`
+
+Goldilocks does **not** submit jobs to HPC systems. Job submission belongs in a separate runner that consumes Goldilocks output bundles.
+
+Goldilocks also does **not** call LLMs internally. Agents can call the CLI/API directly, or use a future MCP wrapper.
 
 ## Architecture
 
 ```text
 User
   ↓
-Entrypoint: CLI / HTTP API / notebook / MCP / future GUI
+Entrypoint: CLI / HTTP API / Python notebook / MCP / future GUI
   ↓
 goldilocks core
   - parse structures
@@ -19,25 +39,37 @@ goldilocks core
   ↓
 Output bundle
   - DFT input files
+  - pseudopotentials
   - manifest/provenance
   - explanation/checks
 ```
 
-Job submission is intentionally out of scope for the core package. HPC execution should live in a separate runner system that consumes Goldilocks output bundles.
+## Quick start
 
-## Current MVP
+Install with the default lightweight backend dependencies:
 
-The first backend refactor supports:
+```bash
+uv sync
+```
 
-- YAML-driven CLI requests
-- a Python `recommend()` / `generate()` API
-- FastAPI `/v1/recommend` and `/v1/generate` endpoints
-- deterministic k-point grid recommendation for Quantum ESPRESSO SCF setup
-- first output bundle writer: `inputs/qe.in`, copied `pseudos/`, `manifest.json`, `explanation.md`
+Run the included example:
 
-The old Streamlit web application has been removed from the package surface. LLM/chat behaviour also does not live in Goldilocks core; agents can call the CLI/API or use a future MCP wrapper.
+```bash
+uv run goldilocks recommend examples/qe-scf.yaml
+uv run goldilocks generate examples/qe-scf.yaml --out run/
+```
 
-## YAML request example
+The generated bundle will contain:
+
+```text
+run/
+  inputs/qe.in
+  pseudos/*.UPF
+  manifest.json
+  explanation.md
+```
+
+## YAML request
 
 ```yaml
 structure:
@@ -74,7 +106,7 @@ advice = recommend(request)
 print(advice.explanation)
 
 bundle = generate(request, "run/")
-print(bundle.files)
+print([file.path for file in bundle.files])
 ```
 
 ## HTTP API
@@ -85,13 +117,31 @@ POST /v1/recommend
 POST /v1/generate
 ```
 
-The API is deliberately thin: it validates network requests and delegates to `goldilocks.core.recommend()`.
+Run locally:
+
+```bash
+uv run goldilocks serve
+```
 
 ## Development
-
-For lightweight local checks without installing the package:
 
 ```bash
 uv run --extra test pytest
 uv build
 ```
+
+For optional ML/database dependencies:
+
+```bash
+uv sync --extra ml --extra database --extra test
+```
+
+Documentation lives in `docs/` and is built with MkDocs:
+
+```bash
+uv run --extra docs mkdocs build
+```
+
+## License
+
+Goldilocks is licensed under CC BY 4.0. See [`LICENSE`](LICENSE).
