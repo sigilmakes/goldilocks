@@ -1,8 +1,12 @@
 import json
-import pandas as pd
-from pymatgen.core.structure import Structure
-from pymatgen.core.composition import Composition
+from pathlib import Path
 from typing import Callable, Optional
+
+import pandas as pd
+from pymatgen.core.composition import Composition
+from pymatgen.core.structure import Structure
+
+DATA_ROOT = Path(__file__).resolve().parent / "data"
 
 
 class StructureLookup:
@@ -37,7 +41,7 @@ class StructureLookup:
         Returns:
             pd.DataFrame: DataFrame of the Jarvis table
         """
-        df = pd.read_pickle('./src/qe_input/Jarvis.pkl')
+        df = pd.read_pickle(DATA_ROOT / 'Jarvis.pkl')
         comp = Composition(formula)
         formula = comp.hill_formula
         da = df.loc[df['formula'] == formula].reset_index(drop=True)
@@ -81,7 +85,7 @@ class StructureLookup:
         Returns:
             pymatgen.core.structure.Structure: Structure of the Jarvis structure
         """
-        df = pd.read_pickle('./src/qe_input/Jarvis.pkl')
+        df = pd.read_pickle(DATA_ROOT / 'Jarvis.pkl')
         da = df.loc[df['jid'] == jid]
         if da.empty:
             return None

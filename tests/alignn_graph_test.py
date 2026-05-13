@@ -1,11 +1,9 @@
-import sys
-import os
 import pytest
 from pymatgen.core.structure import Structure
-import torch
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../src/qe_input')))
-from models.alignn_graph import build_alignn_graph_with_angles_from_structure  
+pytest.importorskip("torch")
+
+from goldilocks.models.alignn_graph import build_alignn_graph_with_angles_from_structure  
 
 
 @pytest.fixture

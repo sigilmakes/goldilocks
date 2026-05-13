@@ -62,6 +62,8 @@ class KPointRecommendation(BaseModel):
     grid: tuple[int, int, int]
     source: str
     confidence_level: float | None = None
+    lower_bound: float | None = None
+    upper_bound: float | None = None
 
 
 class CutoffRecommendation(BaseModel):
@@ -88,6 +90,7 @@ class GoldilocksRecommendation(BaseModel):
 class GeneratedFile(BaseModel):
     path: str
     role: str
+    content: str | None = None
 
 
 class GoldilocksGenerateResponse(BaseModel):

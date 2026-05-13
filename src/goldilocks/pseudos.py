@@ -7,15 +7,15 @@ from pathlib import Path
 from pymatgen.core import Composition, Structure
 
 
-DEFAULT_LEGACY_QE_ROOT = Path(__file__).resolve().parents[1] / "qe_input"
+DEFAULT_DATA_ROOT = Path(__file__).resolve().parent / "data"
 
 
 def default_pseudo_root() -> Path:
-    return DEFAULT_LEGACY_QE_ROOT / "pseudos"
+    return DEFAULT_DATA_ROOT / "pseudos"
 
 
 def default_cutoff_root() -> Path:
-    return DEFAULT_LEGACY_QE_ROOT / "pseudo_cutoffs"
+    return DEFAULT_DATA_ROOT / "pseudo_cutoffs"
 
 
 def select_pseudopotentials(

@@ -1,0 +1,10 @@
+structure:
+  path: examples/Si.cif
+calculation:
+  code: quantum_espresso
+  task: scf
+  functional: PBEsol
+  pseudopotential_mode: efficiency
+options:
+  model: heuristic
+  kspacing: 0.25

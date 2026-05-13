@@ -6,8 +6,7 @@ import numpy as np
 from pymatgen.core.structure import Structure
 from pymatgen.core.composition import Composition
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../src/qe_input')))
-from models.atom_features_utils import (  
+from goldilocks.models.atom_features_utils import (  
     load_atom_features,
     atom_features_from_structure,
     atomic_soap_features,
@@ -164,6 +163,7 @@ def test_atom_features_from_structure_inconsistent_dimensions(tmp_path):
 
 def test_atomic_soap_features(sample_structure):
     """Test SOAP feature generation"""
+    pytest.importorskip("dscribe")
     soap_params = {
         'r_cut': 5.0,
         'n_max': 4,
@@ -180,7 +180,8 @@ def test_atomic_soap_features(sample_structure):
 
 def test_atomic_soap_features_for_composition(sample_structure):
     """Test SOAP feature generation for composition"""
-    
+    pytest.importorskip("dscribe")
+
     soap_params = {
         'r_cut': 5.0,
         'n_max': 4,
@@ -198,7 +199,8 @@ def test_atomic_soap_features_for_composition(sample_structure):
 
 def test_atom_features_from_structure_with_soap(sample_structure, mock_atom_features_file):
     """Test atom features with SOAP features enabled"""
-    
+    pytest.importorskip("dscribe")
+
     atomic_features = {
         'atom_feature_strategy': {
             'atom_feature_file': mock_atom_features_file,

@@ -1,12 +1,10 @@
-import sys
-import os
 import pytest
-import torch
-from torch_geometric.data import Data
+
+torch = pytest.importorskip("torch")
+Data = pytest.importorskip("torch_geometric.data").Data
 
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../src/qe_input')))
-from models.alignn import (  # noqa: E402
+from goldilocks.models.alignn import (  # noqa: E402
     EdgeGatedGraphConvPyG,
     ALIGNNConvPyG,
     RBFExpansion,

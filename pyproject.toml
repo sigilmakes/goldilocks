@@ -39,6 +39,7 @@ docs = [
     "mkdocs-material>=9.5",
 ]
 test = [
+    "httpx>=0.28.0,<1.0.0",
     "pytest>=8.3.5,<9.0.0",
     "pytest-cov>=6.1.1",
 ]

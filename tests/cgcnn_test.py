@@ -1,11 +1,9 @@
-import sys
-import os
 import pytest
-import torch
-from torch_geometric.data import Data
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../src/qe_input')))
-from models.cgcnn import (  
+torch = pytest.importorskip("torch")
+Data = pytest.importorskip("torch_geometric.data").Data
+
+from goldilocks.models.cgcnn import (  
     Standardize,
     RBFExpansion,
     CGCNNConv,

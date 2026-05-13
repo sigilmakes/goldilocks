@@ -1018,6 +1018,7 @@ ml = [
     { name = "torch-geometric" },
 ]
 test = [
+    { name = "httpx" },
     { name = "pytest" },
     { name = "pytest-cov" },
 ]
@@ -1028,6 +1029,7 @@ requires-dist = [
     { name = "beautifulsoup4", marker = "extra == 'database'", specifier = ">=4.14.0" },
     { name = "dscribe", marker = "extra == 'ml'", specifier = ">=2.1.2" },
     { name = "fastapi", specifier = ">=0.115.0,<1.0.0" },
+    { name = "httpx", marker = "extra == 'test'", specifier = ">=0.28.0,<1.0.0" },
     { name = "huggingface-hub", marker = "extra == 'ml'", specifier = ">=1.2.1" },
     { name = "jarvis-tools", marker = "extra == 'database'", specifier = ">=2024.10.30" },
     { name = "joblib", marker = "extra == 'ml'", specifier = ">=1.5.2" },

@@ -48,6 +48,7 @@ calculation:
   functional: PBEsol
   pseudopotential_mode: efficiency
 options:
+  model: heuristic
   kspacing: 0.25
 ```
 
@@ -91,5 +92,6 @@ The API is deliberately thin: it validates network requests and delegates to `go
 For lightweight local checks without installing the package:
 
 ```bash
-uv run --extra test pytest tests/test_goldilocks_core.py tests/test_goldilocks_generate.py
+uv run --extra test pytest
+uv build
 ```
