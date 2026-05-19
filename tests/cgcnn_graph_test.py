@@ -1,11 +1,10 @@
-import os
-import sys
 import pytest
 import numpy as np
 from pymatgen.core.structure import Structure
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src/qe_input")))
-from models.cgcnn_graph import (  
+pytest.importorskip("torch")
+
+from goldilocks.models.cgcnn_graph import (  
     build_radius_cgcnn_graph_from_structure,
     build_crystalnn_cgcnn_graph_from_structure,
 )

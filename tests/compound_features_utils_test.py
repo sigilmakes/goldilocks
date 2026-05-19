@@ -9,8 +9,7 @@ from pymatgen.core.composition import Composition
 matminer = pytest.importorskip("matminer")
 pytest.importorskip("dscribe")
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../src/qe_input")))
-import models.compound_features_utils as cf  # noqa: E402
+import goldilocks.models.compound_features_utils as cf  # noqa: E402
 
 
 @pytest.fixture
