@@ -42,7 +42,7 @@ def summarize_structure(structure: Structure) -> StructureSummary:
         formula=composition.alphabetical_formula,
         reduced_formula=composition.reduced_formula,
         nsites=len(structure.sites),
-        elements=sorted(str(element) for element in composition.elements),
+        elements=sorted(str(el.symbol) for el in composition.elements),
     )
 
 

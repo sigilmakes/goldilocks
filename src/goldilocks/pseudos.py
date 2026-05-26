@@ -69,7 +69,8 @@ def select_cutoffs(
 
 
 def _structure_elements(structure: Structure) -> list[str]:
-    return sorted(str(element) for element in Composition(structure.composition).elements)
+    """Return sorted plain element symbols (e.g. 'Nd' not 'Nd3+')."""
+    return sorted(str(el.symbol) for el in Composition(structure.composition).elements)
 
 
 def _find_family_dir(root: Path, functional: str, mode: str) -> Path:

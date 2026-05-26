@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+import warnings
 from pathlib import Path
 
 from ase.io.espresso import write_espresso_in
@@ -15,7 +16,23 @@ def generate_qe_scf_input(
     kpoint_grid: tuple[int, int, int],
     pseudo_dir: str = "./pseudos",
 ) -> str:
-    """Generate a Quantum ESPRESSO SCF input file."""
+    """Generate a Quantum ESPRESSO SCF input file.
+
+    Disordered structures (partial occupancies) are resolved to an ordered
+    approximation by selecting the highest-occupancy species at each site,
+    with a warning emitted. QE itself cannot represent partial occupancies
+    in a single SCF calculation.
+    """
+
+    if not structure.is_ordered:
+        warnings.warn(
+            "Structure has partial occupancies. "
+            "QE does not support disordered sites in SCF; "
+            "each site is resolved to its highest-occupancy species. "
+            "Verify the resulting input before running.",
+            stacklevel=2,
+        )
+        structure = _resolve_disorder(structure)
 
     atoms = AseAtomsAdaptor().get_atoms(structure)
     input_data = {
@@ -65,3 +82,14 @@ def _inject_pseudo_dir(content: str, pseudo_dir: str) -> str:
             output.append(f"   {'pseudo_dir':16} = '{pseudo_dir}'")
             injected = True
     return "\n".join(output) + "\n"
+
+
+def _resolve_disorder(structure: Structure) -> Structure:
+    """Return an ordered copy by selecting the highest-occupancy species at each site."""
+    ordered = structure.copy()
+    ordered.remove_species([])  # no-op to trigger internal cleanup
+    for i, site in enumerate(ordered):
+        if not site.is_ordered:
+            dominant = max(site.species, key=site.species.get)  # type: ignore[arg-type]
+            ordered[i] = dominant
+    return ordered
